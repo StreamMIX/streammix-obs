@@ -4,7 +4,7 @@ OBS Studio plugin that sends the audio tracks chosen by the streamer to StreamMi
 
 ## Install
 
-The installer will be published in the Releases when the beta opens.
+Download `StreamMix-Setup.exe` from the [Releases](https://github.com/StreamMIX/streammix-obs/releases).
 
 Windows x64 only. Close OBS, run `StreamMix-Setup.exe`, open OBS, then go to **Tools > StreamMix** to paste your key and choose your tracks.
 

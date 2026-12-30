@@ -8,6 +8,10 @@ include(compilerconfig)
 include(defaults)
 include(helpers)
 
+# Sinon la DLL publiée contiendrait le chemin du projet, donc le nom d'utilisateur Windows.
+cmake_path(NATIVE_PATH CMAKE_SOURCE_DIR _source_dir)
+add_compile_options("/d1trimfile:${_source_dir}\\")
+
 include(FetchContent)
 FetchContent_Declare(
   opus
@@ -60,6 +64,7 @@ target_sources(
 set(STREAMMIX_SERVER_URL "http://localhost:8787" CACHE STRING "Adresse du serveur StreamMix")
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE STREAMMIX_SERVER_URL="${STREAMMIX_SERVER_URL}")
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE /PDBALTPATH:${_name}.pdb)
 
 # Installateur, si Inno Setup 6 est présent.
 find_program(
@@ -107,6 +112,13 @@ if(BUILD_TESTING)
   # Avec UNICODE, Catch2 fournit wmain au lieu de main.
   target_link_options(streammix-tests PRIVATE /ENTRY:wmainCRTStartup)
   catch_discover_tests(streammix-tests)
+
+  add_test(
+    NAME no-personal-path
+    COMMAND
+      "${CMAKE_COMMAND}" "-DPLUGIN_DLL=$<TARGET_FILE:${CMAKE_PROJECT_NAME}>" -P
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/no-personal-path-test.cmake"
+  )
 
   if(INNO_SETUP)
     add_test(
